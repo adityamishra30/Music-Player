@@ -1,0 +1,25 @@
+# Virtual environments
+music_app/venv/
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django local assets/database
+music_app/db.sqlite3
+db.sqlite3
+music_app/staticfiles/
+staticfiles/
+
+# OS/IDE metadata
+.DS_Store
+.vscode/
+.idea/
+.gemini/
+.agents/

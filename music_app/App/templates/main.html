@@ -1,0 +1,269 @@
+<div class="app-layout">
+    <!-- TOP NAVBAR -->
+    <header class="top-navbar">
+        <div class="nav-left">
+            <div class="logo">
+                <i class="fa-solid fa-music logo-icon"></i>
+                <span class="logo-text">Tunes</span>
+            </div>
+            <nav class="nav-links">
+                <a href="?" class="nav-item active">Home</a>
+                <a href="#" class="nav-item">Explore</a>
+                <a href="#" class="nav-item">Trending</a>
+                <a href="#" class="nav-item">Library</a>
+            </nav>
+        </div>
+        
+        <div class="nav-right">
+            <form method="GET" action="" class="search-form">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" name="q" placeholder="Search track or artist..." value="{{ query }}" class="search-input">
+                    {% if query %}
+                        <a href="?" class="clear-search" title="Clear Search"><i class="fa-solid fa-xmark"></i></a>
+                    {% endif %}
+                </div>
+            </form>
+            <button class="theme-toggle-btn" title="Toggle Theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <div class="user-avatar">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=256" alt="User Profile">
+            </div>
+        </div>
+    </header>
+
+    {% if page_obj %}
+    <!-- HERO PLAYER PANEL (Split Screen 65% / 35%) -->
+    <div class="hero-player">
+        {% for item in page_obj %}
+        <!-- LEFT SIDE: Main Player Card (65% width equivalent) -->
+        <div class="player-left-panel">
+            <div class="artwork-section">
+                <div class="artwork-wrapper" id="artwork-wrapper">
+                    <img id="player-cover" alt="{{ item.title }}" src="{{ item.image.url }}" class="cover-image"/>
+                    <div class="cover-glow-backdrop" style="background-image: url('{{ item.image.url }}');"></div>
+                </div>
+            </div>
+            
+            <div class="meta-section">
+                <div class="title-artist">
+                    <h1 class="song-title">{{ item.title }}</h1>
+                    <h2 class="artist-name">{{ item.artist }}</h2>
+                </div>
+                <div class="extra-metadata">
+                    <span class="meta-tag"><i class="fa-solid fa-compact-disc"></i> {{ item.album|default:"Tunes Sessions" }}</span>
+                    <span class="meta-tag"><i class="fa-solid fa-sliders"></i> {{ item.genre|default:"Pop & Beats" }}</span>
+                    <span class="meta-tag"><i class="fa-solid fa-calendar"></i> {{ item.release_year|default:"2026" }}</span>
+                </div>
+            </div>
+
+            <!-- Custom Controls & Progress -->
+            <div class="player-controls-wrapper">
+                <div class="lecteur">
+                    <audio class="fc-media" style="width: 100%;" id="fc-media">
+                        <source src="{% if item.audio_file %}{{ item.audio_file.url }}{% else %}{{ item.audio_link }}{% endif %}" type="audio/mp3"/>
+                    </audio>
+                </div>
+                
+                <!-- Additional player controls that align around MediaElement.js UI -->
+                <div class="custom-controls-row">
+                    <button class="control-btn shuffle-btn" id="btn-shuffle" title="Shuffle">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                    
+                    <a href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% else %}?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% endif %}" class="control-btn prev-btn" title="Previous Track">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </a>
+                    
+                    <!-- MediaElement.js play/pause gets styled and centered between these -->
+                    <div class="play-center-spacer"></div>
+                    
+                    <a href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% else %}?page=1{% if query %}&q={{ query }}{% endif %}{% endif %}" class="control-btn next-btn" title="Next Track">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </a>
+                    
+                    <button class="control-btn repeat-btn" id="btn-repeat" title="Repeat">
+                        <i class="fa-solid fa-repeat"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE: Synced Lyrics (35% width equivalent) -->
+        <div class="player-right-panel">
+            <div class="lyrics-card">
+                <div class="lyrics-header">
+                    <h2>Lyrics</h2>
+                    <div class="music-wave" id="visualizer-wave">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+                <div class="lyrics-wrapper">
+                    <div id="lyrics-list" class="lyrics-list" data-lyrics="{{ item.lyrics }}">
+                        <!-- Synced lines injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- BELOW PLAYER CONTENT -->
+    <div class="below-player-layout">
+        
+        <!-- RECOMMENDED SONGS -->
+        <section class="section-container">
+            <h2 class="section-title">Recommended Songs</h2>
+            <div class="recommended-grid">
+                <!-- Rec Card 1 -->
+                <div class="recommended-card">
+                    <img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=256" alt="Golden Hour">
+                    <div class="rec-details">
+                        <h4>Golden Hour</h4>
+                        <p>JVKE</p>
+                    </div>
+                    <span class="rec-duration">3:40</span>
+                    <button class="rec-play-btn"><i class="fa-solid fa-play"></i></button>
+                </div>
+                <!-- Rec Card 2 -->
+                <div class="recommended-card">
+                    <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=256" alt="As It Was">
+                    <div class="rec-details">
+                        <h4>As It Was</h4>
+                        <p>Harry Styles</p>
+                    </div>
+                    <span class="rec-duration">2:47</span>
+                    <button class="rec-play-btn"><i class="fa-solid fa-play"></i></button>
+                </div>
+                <!-- Rec Card 3 -->
+                <div class="recommended-card">
+                    <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=256" alt="Starboy">
+                    <div class="rec-details">
+                        <h4>Starboy</h4>
+                        <p>The Weeknd</p>
+                    </div>
+                    <span class="rec-duration">3:50</span>
+                    <button class="rec-play-btn"><i class="fa-solid fa-play"></i></button>
+                </div>
+                <!-- Rec Card 4 -->
+                <div class="recommended-card">
+                    <img src="https://images.unsplash.com/photo-1507838153414-b4b713384a76?q=80&w=256" alt="Blinding Lights">
+                    <div class="rec-details">
+                        <h4>Blinding Lights</h4>
+                        <p>The Weeknd</p>
+                    </div>
+                    <span class="rec-duration">3:20</span>
+                    <button class="rec-play-btn"><i class="fa-solid fa-play"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TWO COLUMN ROW: POPULAR PLAYLISTS & POPULAR ARTISTS -->
+        <div class="playlists-artists-row">
+            
+            <!-- POPULAR PLAYLISTS -->
+            <section class="section-container flex-half">
+                <h2 class="section-title">Popular Playlists</h2>
+                <div class="playlists-grid">
+                    <div class="playlist-card chill">
+                        <div class="playlist-overlay">
+                            <h3>Chill Mix</h3>
+                            <span class="playlist-desc">Relax and unwind</span>
+                        </div>
+                    </div>
+                    <div class="playlist-card workout">
+                        <div class="playlist-overlay">
+                            <h3>Workout</h3>
+                            <span class="playlist-desc">Get your sweat on</span>
+                        </div>
+                    </div>
+                    <div class="playlist-card focus">
+                        <div class="playlist-overlay">
+                            <h3>Focus</h3>
+                            <span class="playlist-desc">Deep study tracks</span>
+                        </div>
+                    </div>
+                    <div class="playlist-card drive">
+                        <div class="playlist-overlay">
+                            <h3>Night Drive</h3>
+                            <span class="playlist-desc">Midnight highway vibes</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- POPULAR ARTISTS -->
+            <section class="section-container flex-half">
+                <h2 class="section-title">Popular Artists</h2>
+                <div class="artists-list">
+                    <div class="artist-avatar-card">
+                        <div class="artist-avatar-wrapper">
+                            <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=256" alt="The Weeknd">
+                        </div>
+                        <h4>The Weeknd</h4>
+                        <p>104M Followers</p>
+                    </div>
+                    <div class="artist-avatar-card">
+                        <div class="artist-avatar-wrapper">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=256" alt="Post Malone">
+                        </div>
+                        <h4>Post Malone</h4>
+                        <p>42M Followers</p>
+                    </div>
+                    <div class="artist-avatar-card">
+                        <div class="artist-avatar-wrapper">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256" alt="Billie Eilish">
+                        </div>
+                        <h4>Billie Eilish</h4>
+                        <p>67M Followers</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- RECENTLY PLAYED -->
+        <section class="section-container">
+            <h2 class="section-title">Recently Played</h2>
+            <div class="recently-played-row">
+                <div class="recent-item">
+                    <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=256" alt="Lo-Fi Beats">
+                    <h5>Lo-Fi Beats</h5>
+                    <p>Playlist</p>
+                </div>
+                <div class="recent-item">
+                    <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=256" alt="Starboy">
+                    <h5>Starboy</h5>
+                    <p>Single</p>
+                </div>
+                <div class="recent-item">
+                    <img src="https://images.unsplash.com/photo-1459749411175-04bf5292ceea?q=80&w=256" alt="Acoustic Cafe">
+                    <h5>Acoustic Cafe</h5>
+                    <p>Mix</p>
+                </div>
+                <div class="recent-item">
+                    <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=256" alt="Nightride">
+                    <h5>Nightride</h5>
+                    <p>Album</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+    
+    {% else %}
+    <!-- NO RESULTS CARD -->
+    <div class="no-results-container">
+        <div class="no-results-card">
+            <i class="fa-solid fa-circle-exclamation no-results-icon"></i>
+            <h2>No tracks found</h2>
+            <p>We couldn't find any songs matching "{{ query }}".</p>
+            <a href="?" class="btn-reset">Browse All Tracks</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
